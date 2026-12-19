@@ -7,37 +7,39 @@
   <meta name="robots" content="noindex">
   <title>Login – Bee Auto Post</title>
   <link rel="stylesheet" href="style.css">
-  <style>
-    .code { font-family: Consolas, monospace; word-break: break-all; background: #fff; border: 1px solid #e0d6c2; border-radius: 8px; padding: 14px; margin: 12px 0; }
-    button { font: inherit; padding: 10px 22px; border-radius: 8px; border: 1px solid #a15c00; background: #a15c00; color: #fff; cursor: pointer; }
-    .err { color: #b42318; }
-  </style>
+  <style>.err { color: #b42318; }</style>
+  <script src="config.js"></script>
 </head>
 <body>
   <main>
-    <nav><a href="index.html">Home</a></nav>
+    <nav><a href="index.html">Home</a><a href="app.html">Open app</a></nav>
     <h1>🐝 Bee Auto Post</h1>
-    <div id="out"><p>Reading login result…</p></div>
+    <div id="out"><p>Finishing TikTok login…</p></div>
   </main>
   <script>
-    (function () {
+    (async function () {
       var q = new URLSearchParams(location.search);
       var out = document.getElementById('out');
-      var code = q.get('code');
+      var code = q.get('code'), state = q.get('state');
+      history.replaceState(null, '', location.pathname);
+      function show(html, text) { out.innerHTML = html; if (text) out.querySelector('.msg').textContent = text; }
       if (q.get('error')) {
-        out.innerHTML = '<p class="err">TikTok login was not completed.</p><p class="code"></p>';
-        out.querySelector('.code').textContent = q.get('error') + (q.get('error_description') ? ': ' + q.get('error_description') : '');
-      } else if (code) {
-        out.innerHTML = '<p>TikTok login succeeded. Copy this code back into Bee Auto Post:</p>' +
-          '<div class="code" id="code"></div><button id="copy">Copy code</button>' +
-          '<p class="updated">This code works once and expires in a few minutes.</p>';
-        document.getElementById('code').textContent = code;
-        document.getElementById('copy').onclick = function () {
-          navigator.clipboard.writeText(code).then(function () { document.getElementById('copy').textContent = 'Copied'; });
-        };
-        history.replaceState(null, '', location.pathname);
-      } else {
-        out.innerHTML = '<p>This page receives the TikTok login result for Bee Auto Post.</p>';
+        return show('<p class="err">TikTok login was not completed.</p><p class="msg"></p><p><a href="app.html">Back to the app</a></p>',
+          q.get('error_description') || q.get('error'));
+      }
+      if (!code) return show('<p>This page receives the TikTok login result for Bee Auto Post.</p>');
+      if (!window.BEE_API) return show('<p class="err">The app backend is not set up yet.</p>');
+      try {
+        var r = await fetch(window.BEE_API + '/auth/callback', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: code, state: state })
+        });
+        var d = await r.json();
+        if (!r.ok) throw new Error(d.message || d.error);
+        show('<p>Connected <b class="msg"></b>. Returning to the app…</p>', d.display_name || 'your TikTok account');
+        setTimeout(function () { location.href = 'app.html'; }, 1200);
+      } catch (e) {
+        show('<p class="err">Could not finish login.</p><p class="msg"></p><p><a href="app.html">Back to the app</a></p>', e.message);
       }
     })();
   </script>

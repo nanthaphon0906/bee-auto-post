@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>App – Bee Auto Post</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="app.css">
+  <script src="config.js"></script>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+    <h1>🐝 Bee Auto Post</h1>
+
+    <!-- Password gate -->
+    <section id="gate" class="card" hidden>
+      <h2>Enter app password</h2>
+      <form id="gateForm">
+        <input id="pw" type="password" autocomplete="current-password" placeholder="App password" required>
+        <button type="submit">Unlock</button>
+      </form>
+      <p id="gateErr" class="err"></p>
+    </section>
+
+    <div id="appBody" hidden>
+      <!-- Accounts -->
+      <section class="card">
+        <h2>TikTok accounts</h2>
+        <div id="accounts"><p class="muted">Loading…</p></div>
+        <button id="connect" type="button" class="secondary">+ Connect TikTok account</button>
+      </section>
+
+      <!-- Post -->
+      <section class="card" id="postCard">
+        <h2>New post</h2>
+
+        <label>Post to</label>
+        <select id="account"></select>
+        <div id="creator" class="creator"></div>
+
+        <label for="video">Video</label>
+        <input id="video" type="file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm">
+        <video id="preview" controls playsinline hidden></video>
+        <p id="videoInfo" class="muted"></p>
+
+        <div class="helper">
+          <label for="product">Product (optional)</label>
+          <input id="product" type="text" placeholder="e.g. Honey face cream">
+          <label for="tags">Hashtags</label>
+          <input id="tags" type="text" placeholder="e.g. review skincare fyp">
+          <button id="gen" type="button" class="secondary">✨ Generate caption</button>
+        </div>
+
+        <label for="title">Caption</label>
+        <textarea id="title" rows="4" maxlength="2200" placeholder="Write a caption with #hashtags"></textarea>
+        <p class="muted small"><span id="count">0</span> / 2200</p>
+
+        <label for="privacy">Who can view this video</label>
+        <select id="privacy"><option value="" selected disabled>Select privacy</option></select>
+        <p id="privacyHint" class="muted small"></p>
+
+        <fieldset>
+          <legend>Allow users to</legend>
+          <label class="check"><input type="checkbox" id="allowComment"> Comment</label>
+          <label class="check"><input type="checkbox" id="allowDuet"> Duet</label>
+          <label class="check"><input type="checkbox" id="allowStitch"> Stitch</label>
+        </fieldset>
+
+        <fieldset>
+          <label class="check switch"><input type="checkbox" id="disclose"> Disclose video content</label>
+          <p class="muted small">Turn on to disclose that this video promotes goods or services in exchange for something of value.</p>
+          <div id="discloseBox" hidden>
+            <label class="check"><input type="checkbox" id="yourBrand"> Your brand<span class="muted small"> — you are promoting yourself or your own business.</span></label>
+            <label class="check"><input type="checkbox" id="branded"> Branded content<span class="muted small"> — you are promoting another brand or a third party.</span></label>
+            <p id="discloseLabel" class="note"></p>
+          </div>
+        </fieldset>
+
+        <p id="consent" class="muted small"></p>
+        <button id="post" type="button" disabled>Post to TikTok</button>
+        <div id="progress" class="progress" hidden><div id="bar"></div></div>
+        <p id="status"></p>
+      </section>
+
+      <p class="muted small"><a href="#" id="lock">Lock app on this device</a></p>
+    </div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
