@@ -12,6 +12,14 @@
     SELF_ONLY: 'Only me'
   };
   var creator = null, file = null, duration = 0, busy = false;
+  var FRIENDLY = {
+    unaudited_client_can_only_post_to_private_accounts: 'Your TikTok account must be set to Private while Bee Auto Post is waiting for TikTok approval. (ตั้งบัญชี TikTok เป็นบัญชีส่วนตัวก่อน แล้วลองใหม่)',
+    privacy_level_option_mismatch: 'Choose a different "Who can view this video" option. (เลือกความเป็นส่วนตัวใหม่)',
+    spam_risk_too_many_posts: 'TikTok says too many posts today. Try again later. (โพสต์เยอะเกินวันนี้ ลองใหม่ทีหลัง)',
+    reached_active_user_cap: 'TikTok daily user limit reached for this app. Try again tomorrow.',
+    login_expired: 'TikTok login expired. Disconnect and connect the account again.',
+    rate_limit_exceeded: 'Too many requests. Wait a minute and try again.'
+  };
 
   // ---------- API ----------
   async function call(path, body, opts) {
@@ -25,7 +33,7 @@
     });
     var d = await r.json().catch(function () { return {}; });
     if (r.status === 401 && d.error === 'bad_password') { lock(); throw new Error('Wrong app password'); }
-    if (!r.ok) throw new Error(d.message || d.error || ('Error ' + r.status));
+    if (!r.ok) throw new Error(FRIENDLY[d.error] || d.message || d.error || ('Error ' + r.status));
     return d;
   }
 
