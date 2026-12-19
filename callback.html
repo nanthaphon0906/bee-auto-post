@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Login – Bee Auto Post</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .code { font-family: Consolas, monospace; word-break: break-all; background: #fff; border: 1px solid #e0d6c2; border-radius: 8px; padding: 14px; margin: 12px 0; }
+    button { font: inherit; padding: 10px 22px; border-radius: 8px; border: 1px solid #a15c00; background: #a15c00; color: #fff; cursor: pointer; }
+    .err { color: #b42318; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="index.html">Home</a></nav>
+    <h1>🐝 Bee Auto Post</h1>
+    <div id="out"><p>Reading login result…</p></div>
+  </main>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var out = document.getElementById('out');
+      var code = q.get('code');
+      if (q.get('error')) {
+        out.innerHTML = '<p class="err">TikTok login was not completed.</p><p class="code"></p>';
+        out.querySelector('.code').textContent = q.get('error') + (q.get('error_description') ? ': ' + q.get('error_description') : '');
+      } else if (code) {
+        out.innerHTML = '<p>TikTok login succeeded. Copy this code back into Bee Auto Post:</p>' +
+          '<div class="code" id="code"></div><button id="copy">Copy code</button>' +
+          '<p class="updated">This code works once and expires in a few minutes.</p>';
+        document.getElementById('code').textContent = code;
+        document.getElementById('copy').onclick = function () {
+          navigator.clipboard.writeText(code).then(function () { document.getElementById('copy').textContent = 'Copied'; });
+        };
+        history.replaceState(null, '', location.pathname);
+      } else {
+        out.innerHTML = '<p>This page receives the TikTok login result for Bee Auto Post.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>
